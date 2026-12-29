@@ -5,6 +5,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Uncharted Land — Minecraft сервер</title>
     <style>
+        :root {
+            --bg: #0a0a14;
+            --text: #ddd;
+            --bg-overlay: rgba(10, 10, 20, 0.75);
+            --accent: #e76f51;
+            --accent-2: #f4a261;
+            --accent-hover: #d45d3e;
+            --accent-border-soft: rgba(231, 111, 81, 0.3);
+            --accent-glow: rgba(231, 111, 81, 0.2);
+            --accent-term-bg: rgba(231, 111, 81, 0.15);
+            --logo-sub: #ccc;
+            --muted: #aaa;
+            --stats-bg: rgba(20, 20, 40, 0.7);
+            --card-bg: rgba(20, 20, 40, 0.85);
+            --ip-bg: rgba(13, 13, 36, 0.85);
+            --item-bg: rgba(30, 30, 50, 0.7);
+            --item-border: #2f2f5a;
+            --form-bg: rgba(15, 15, 42, 0.85);
+            --social-bg: rgba(30, 30, 64, 0.8);
+            --input-bg: #1a1a38;
+            --border: #2a2a4a;
+            --border-strong: #333;
+            --btn-text: #0b0b1a;
+            --price: #7ec8e3;
+            --loading: #ff9800;
+            --online: #4caf50;
+            --offline: #f44336;
+            --text-bright: #eee;
+        }
+
+        body.winter {
+            --bg: #070e1a;
+            --text: #dce8f5;
+            --bg-overlay: rgba(7, 14, 26, 0.78);
+            --accent: #7ec8e3;
+            --accent-2: #cfefff;
+            --accent-hover: #63b5d1;
+            --accent-border-soft: rgba(126, 200, 227, 0.35);
+            --accent-glow: rgba(126, 200, 227, 0.25);
+            --accent-term-bg: rgba(126, 200, 227, 0.15);
+            --logo-sub: #b9d4ea;
+            --muted: #9bb3cc;
+            --stats-bg: rgba(12, 24, 42, 0.75);
+            --card-bg: rgba(12, 24, 42, 0.85);
+            --ip-bg: rgba(9, 20, 36, 0.88);
+            --item-bg: rgba(18, 34, 56, 0.72);
+            --item-border: #2b4568;
+            --form-bg: rgba(10, 22, 40, 0.88);
+            --social-bg: rgba(18, 36, 60, 0.8);
+            --input-bg: #0f2238;
+            --border: #1e3a52;
+            --border-strong: #2a4d69;
+            --btn-text: #06121f;
+            --price: #9ce6ff;
+            --loading: #7ec8e3;
+            --online: #4cd995;
+            --offline: #f44336;
+            --text-bright: #eef7ff;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,8 +72,8 @@
             font-family: 'Segoe UI', system-ui, sans-serif;
         }
         body {
-            background: #0a0a14;
-            color: #ddd;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -22,6 +82,7 @@
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
+            transition: background-color 0.4s, color 0.4s;
         }
         body::before {
             content: '';
@@ -30,12 +91,23 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(10, 10, 20, 0.75);
+            background: var(--bg-overlay);
             z-index: -1;
+        }
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
         }
         .wrapper {
             max-width: 1200px;
             width: 100%;
+            position: relative;
+            z-index: 1;
         }
 
         .header {
@@ -44,7 +116,7 @@
             align-items: center;
             flex-wrap: wrap;
             padding: 15px 0 25px;
-            border-bottom: 2px solid rgba(231, 111, 81, 0.3);
+            border-bottom: 2px solid var(--accent-border-soft);
         }
         .logo {
             cursor: pointer;
@@ -52,17 +124,17 @@
         .logo h1 {
             font-size: 2.6rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #e76f51, #f4a261, #e76f51);
+            background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            text-shadow: 0 0 30px rgba(231, 111, 81, 0.2);
+            text-shadow: 0 0 30px var(--accent-glow);
         }
         .logo span {
             font-size: 0.9rem;
             opacity: 0.7;
             display: block;
-            -webkit-text-fill-color: #ccc;
+            -webkit-text-fill-color: var(--logo-sub);
         }
         .nav {
             display: flex;
@@ -70,7 +142,7 @@
             flex-wrap: wrap;
         }
         .nav a {
-            color: #aaa;
+            color: var(--muted);
             text-decoration: none;
             font-weight: 600;
             font-size: 1.1rem;
@@ -81,39 +153,39 @@
         }
         .nav a:hover,
         .nav a.active {
-            color: #e76f51;
-            border-color: #e76f51;
+            color: var(--accent);
+            border-color: var(--accent);
         }
 
         .header-stats {
             display: flex;
             align-items: center;
             gap: 16px;
-            background: rgba(20, 20, 40, 0.7);
+            background: var(--stats-bg);
             backdrop-filter: blur(4px);
             padding: 8px 18px;
             border-radius: 40px;
-            border: 1px solid #2a2a4a;
+            border: 1px solid var(--border);
             font-size: 0.95rem;
         }
         .online-dot {
             display: inline-block;
             width: 10px;
             height: 10px;
-            background: #4caf50;
+            background: var(--online);
             border-radius: 50%;
             margin-right: 6px;
-            box-shadow: 0 0 12px #4caf50;
+            box-shadow: 0 0 12px var(--online);
             animation: pulse-dot 2s infinite;
         }
         .online-dot.offline {
-            background: #f44336;
-            box-shadow: 0 0 12px #f44336;
+            background: var(--offline);
+            box-shadow: 0 0 12px var(--offline);
             animation: none;
         }
         .online-dot.loading {
-            background: #ff9800;
-            box-shadow: 0 0 12px #ff9800;
+            background: var(--loading);
+            box-shadow: 0 0 12px var(--loading);
             animation: pulse-dot 1s infinite;
         }
         @keyframes pulse-dot {
@@ -129,13 +201,13 @@
             opacity: 0.6;
         }
         .header-stats .ip-small {
-            color: #aaa;
-            background: #1a1a38;
+            color: var(--muted);
+            background: var(--input-bg);
             padding: 4px 12px;
             border-radius: 30px;
             font-size: 0.8rem;
             letter-spacing: 0.5px;
-            border: 1px solid #333;
+            border: 1px solid var(--border-strong);
         }
         .status-text {
             font-size: 0.8rem;
@@ -143,13 +215,13 @@
             border-radius: 20px;
         }
         .status-text.online {
-            color: #4caf50;
+            color: var(--online);
         }
         .status-text.offline {
-            color: #f44336;
+            color: var(--offline);
         }
         .status-text.loading {
-            color: #ff9800;
+            color: var(--loading);
         }
 
         .page {
@@ -165,16 +237,16 @@
         }
 
         .card {
-            background: rgba(20, 20, 40, 0.85);
+            background: var(--card-bg);
             backdrop-filter: blur(6px);
             border-radius: 24px;
             padding: 30px;
             margin: 30px 0;
-            border: 1px solid #2a2a4a;
+            border: 1px solid var(--border);
             box-shadow: 0 8px 30px rgba(0,0,0,0.8);
         }
         .card h2 {
-            color: #e76f51;
+            color: var(--accent);
             font-size: 2rem;
             margin-bottom: 15px;
         }
@@ -185,9 +257,9 @@
         }
 
         .ip-box {
-            background: rgba(13, 13, 36, 0.85);
+            background: var(--ip-bg);
             backdrop-filter: blur(4px);
-            border: 2px dashed #e76f51;
+            border: 2px dashed var(--accent);
             border-radius: 20px;
             padding: 25px 20px;
             text-align: center;
@@ -201,8 +273,8 @@
             word-break: break-all;
         }
         .copy-btn {
-            background: #e76f51;
-            color: #0b0b1a;
+            background: var(--accent);
+            color: var(--btn-text);
             border: none;
             padding: 12px 30px;
             border-radius: 40px;
@@ -213,14 +285,14 @@
             margin-top: 12px;
         }
         .copy-btn:hover {
-            background: #d45d3e;
+            background: var(--accent-hover);
             transform: scale(1.03);
         }
 
         .version-tag {
             display: inline-block;
-            background: #e76f51;
-            color: #0b0b1a;
+            background: var(--accent);
+            color: var(--btn-text);
             padding: 10px 25px;
             border-radius: 40px;
             font-weight: bold;
@@ -235,27 +307,27 @@
             margin: 25px 0;
         }
         .donate-item {
-            background: rgba(30, 30, 50, 0.7);
+            background: var(--item-bg);
             backdrop-filter: blur(2px);
             padding: 20px;
             border-radius: 18px;
             text-align: center;
-            border: 1px solid #2f2f5a;
+            border: 1px solid var(--item-border);
             transition: 0.3s;
         }
         .donate-item:hover {
             transform: translateY(-5px);
-            border-color: #e76f51;
-            box-shadow: 0 8px 20px rgba(231, 111, 81, 0.2);
+            border-color: var(--accent);
+            box-shadow: 0 8px 20px var(--accent-glow);
         }
         .donate-item .name {
             font-size: 1.2rem;
             font-weight: bold;
-            color: #e76f51;
+            color: var(--accent);
         }
         .donate-item .price {
             font-size: 1.1rem;
-            color: #7ec8e3;
+            color: var(--price);
             margin: 8px 0;
         }
         .donate-item .desc {
@@ -263,21 +335,21 @@
             opacity: 0.7;
         }
         .donate-form {
-            background: rgba(15, 15, 42, 0.85);
+            background: var(--form-bg);
             backdrop-filter: blur(4px);
             padding: 25px;
             border-radius: 20px;
             margin: 25px 0;
-            border: 1px solid #2a2a4a;
+            border: 1px solid var(--border);
         }
         .donate-form input, .donate-form select {
             width: 100%;
             padding: 12px 18px;
             margin: 8px 0 16px;
             border-radius: 12px;
-            border: 1px solid #333;
-            background: #1a1a38;
-            color: #eee;
+            border: 1px solid var(--border-strong);
+            background: var(--input-bg);
+            color: var(--text-bright);
             font-size: 1rem;
         }
         .donate-form label {
@@ -306,10 +378,10 @@
             margin-bottom: 25px;
         }
         .rules-section h3 {
-            color: #f4a261;
+            color: var(--accent-2);
             font-size: 1.5rem;
             margin-bottom: 10px;
-            border-left: 4px solid #e76f51;
+            border-left: 4px solid var(--accent);
             padding-left: 15px;
         }
         .rules-section ul, .rules-section ol {
@@ -324,13 +396,13 @@
             margin-bottom: 8px;
         }
         .rules-term {
-            background: rgba(231, 111, 81, 0.15);
+            background: var(--accent-term-bg);
             padding: 10px 18px;
             border-radius: 12px;
             margin: 10px 0;
         }
         .rules-term strong {
-            color: #e76f51;
+            color: var(--accent);
         }
 
         .social-links {
@@ -340,20 +412,20 @@
             margin-top: 15px;
         }
         .social-links a {
-            background: rgba(30, 30, 64, 0.8);
+            background: var(--social-bg);
             backdrop-filter: blur(4px);
-            color: #eee;
+            color: var(--text-bright);
             padding: 12px 24px;
             border-radius: 40px;
             text-decoration: none;
-            border: 1px solid #333;
+            border: 1px solid var(--border-strong);
             transition: 0.3s;
             font-weight: 500;
         }
         .social-links a:hover {
-            background: #e76f51;
-            color: #0b0b1a;
-            border-color: #e76f51;
+            background: var(--accent);
+            color: var(--btn-text);
+            border-color: var(--accent);
         }
 
         .footer {
@@ -361,7 +433,7 @@
             padding: 30px 0 10px;
             opacity: 0.5;
             font-size: 0.9rem;
-            border-top: 1px solid #2a2a4a;
+            border-top: 1px solid var(--border);
             margin-top: 30px;
             word-break: break-word;
         }
@@ -382,6 +454,12 @@
     </style>
 </head>
 <body>
+<script>
+    const SITE_THEME = 'winter';
+    if (SITE_THEME === 'winter') document.body.classList.add('winter');
+</script>
+
+<canvas id="snow-canvas"></canvas>
 
 <div class="wrapper">
 
@@ -438,7 +516,7 @@
         </ul>
         <br>
         <p>Каждый игрок строит свою историю. Присоединяйся!</p>
-        <p style="color: #f4a261; font-weight: bold;">⚠️ Сервер находится в стадии бета-тестирования, возможны недоработки и баги. Мы активно работаем над улучшениями!</p>
+        <p style="color: var(--accent-2); font-weight: bold;">⚠️ Сервер находится в стадии бета-тестирования, возможны недоработки и баги. Мы активно работаем над улучшениями!</p>
     </div>
 </div>
 
@@ -625,8 +703,63 @@
         statusText.className = 'status-text offline';
     }
 
+    function initSnow() {
+        const canvas = document.getElementById('snow-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        const flakes = [];
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        function createFlake(randomY) {
+            return {
+                x: Math.random() * width,
+                y: randomY ? Math.random() * height : -10,
+                r: Math.random() * 2.2 + 0.8,
+                speedY: Math.random() * 1.2 + 0.5,
+                speedX: Math.random() * 0.8 - 0.4,
+                alpha: Math.random() * 0.5 + 0.35,
+                phase: Math.random() * Math.PI * 2
+            };
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        const count = Math.min(140, Math.floor(width / 10));
+        for (let i = 0; i < count; i++) flakes.push(createFlake(true));
+
+        let time = 0;
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            time += 0.01;
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                f.y += f.speedY;
+                f.x += f.speedX + Math.sin(time + f.phase) * 0.3;
+                if (f.y > height + 10) flakes[i] = createFlake(false);
+                if (f.x < -10) f.x = width + 10;
+                if (f.x > width + 10) f.x = -10;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                ctx.fill();
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    }
+
     fetchServerStatus();
     setInterval(fetchServerStatus, 60000);
+    if (SITE_THEME === 'winter') initSnow();
 </script>
 </body>
 </html>

@@ -575,10 +575,10 @@
             setTimeout(() => btn.textContent = '📋 Скопировать IP', 2500);
         }).catch(() => alert('Скопируй вручную: ' + ip));
     }
-    
+
     async function fetchServerStatus() {
-        const realIp = '37.230.228.60';
-        const port = 25667;
+        const realIp = '194.93.2.248';
+        const port = 25490;
 
         const dot = document.getElementById('online-dot');
         const countEl = document.getElementById('online-count');
@@ -588,39 +588,45 @@
         statusText.textContent = 'Загрузка...';
         statusText.className = 'status-text loading';
 
-        try {
-            const response = await fetch(`https://api.mcsrvstat.us/3/${realIp}:${port}`, {
-                headers: {
-                    'User-Agent': 'UnchartedLand-Website/1.0 (support@unchartedland.ru)'
+        const sources = [
+            `https://api.mcsrvstat.us/3/${realIp}:${port}`,
+            `https://api.mcstatus.io/v2/status/java/${realIp}:${port}`
+        ];
+
+        for (const url of sources) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                const online = data.online === true;
+                const players = data.players?.online ?? 0;
+
+                if (online) {
+                    dot.className = 'online-dot';
+                    countEl.textContent = players;
+                    statusText.textContent = '🟢 Онлайн';
+                    statusText.className = 'status-text online';
+                } else {
+                    dot.className = 'online-dot offline';
+                    countEl.textContent = '0';
+                    statusText.textContent = '🔴 Оффлайн';
+                    statusText.className = 'status-text offline';
                 }
-            });
-
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-            const data = await response.json();
-
-            if (data.online) {
-                dot.className = 'online-dot';
-                countEl.textContent = data.players?.online || '0';
-                statusText.textContent = '🟢 Онлайн';
-                statusText.className = 'status-text online';
-            } else {
-                dot.className = 'online-dot offline';
-                countEl.textContent = '0';
-                statusText.textContent = '🔴 Оффлайн';
-                statusText.className = 'status-text offline';
+                return;
+            } catch (error) {
+                console.warn('Источник не ответил:', url, error);
             }
-        } catch (error) {
-            console.error('Ошибка получения статуса:', error);
-            dot.className = 'online-dot offline';
-            countEl.textContent = '?';
-            statusText.textContent = '⚠️ Недоступно';
-            statusText.className = 'status-text offline';
         }
+
+        dot.className = 'online-dot offline';
+        countEl.textContent = '?';
+        statusText.textContent = '⚠️ Недоступно';
+        statusText.className = 'status-text offline';
     }
 
     fetchServerStatus();
-    setInterval(fetchServerStatus, 30000);
+    setInterval(fetchServerStatus, 60000);
 </script>
 </body>
 </html>
